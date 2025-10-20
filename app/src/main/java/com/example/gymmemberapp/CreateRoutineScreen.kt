@@ -1,11 +1,11 @@
 package com.example.gymmemberapp
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -15,145 +15,181 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.tooling.preview.Preview
-import com.example.gymmemberapp.ui.theme.GymMemberAppTheme
-import java.time.DayOfWeek
-import java.time.LocalDate
-import java.time.YearMonth
-import java.time.format.TextStyle
+import java.text.SimpleDateFormat
 import java.util.*
 
 @Composable
-fun CreateRoutineScreen(onPlusClick: () -> Unit) {
-    var monthOffset by remember { mutableStateOf(0) }
-    val today = LocalDate.now()
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Color(0xFF0A0E21))
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        // Full month calendar at the top
-        val currentMonth = YearMonth.now().plusMonths(monthOffset.toLong())
-        // Month navigation
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text(
-                text = "<",
-                color = Color.White,
-                fontSize = 24.sp,
-                modifier = Modifier.clickable { monthOffset -= 1 }
-            )
-            Text(
-                text = "${currentMonth.month.name.lowercase().replaceFirstChar { it.uppercase() }} ${currentMonth.year}",
-                color = Color.White,
-                fontSize = 18.sp,
-                fontWeight = FontWeight.SemiBold
-            )
-            Text(
-                text = ">",
-                color = Color.White,
-                fontSize = 24.sp,
-                modifier = Modifier.clickable { monthOffset += 1 }
-            )
-        }
-
-        // Day of week headers
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceAround) {
-            DayOfWeek.values().forEach { day ->
-                Text(
-                    text = day.getDisplayName(TextStyle.SHORT, Locale.getDefault()),
-                    color = Color.White.copy(alpha = 0.7f),
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.SemiBold
-                )
-            }
-        }
-
-        // Calendar grid
-        val firstDayOfMonth = currentMonth.atDay(1)
-        val lastDayOfMonth = currentMonth.atEndOfMonth()
-        val firstDayOfGrid = firstDayOfMonth.with(DayOfWeek.MONDAY)
-        val lastDayOfGrid = lastDayOfMonth.with(DayOfWeek.SUNDAY)
-        val totalDays = mutableListOf<LocalDate>()
-        var date = firstDayOfGrid
-        while (!date.isAfter(lastDayOfGrid)) {
-            totalDays.add(date)
-            date = date.plusDays(1)
-        }
-
-        LazyVerticalGrid(
-            columns = GridCells.Fixed(7),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier.height(300.dp) // adjust height as needed
-        ) {
-            items(totalDays) { day ->
-                val opacity = when {
-                    day.isBefore(firstDayOfMonth) || day.isAfter(lastDayOfMonth) -> 0.45f
-                    day.isBefore(today) -> 0.75f
-                    else -> 1f
-                }
-                val textOpacity = if (day.isBefore(firstDayOfMonth) || day.isAfter(lastDayOfMonth)) 0.45f else 1f
-                val isToday = day.isEqual(today)
-                Box(
-                    modifier = Modifier
-                        .aspectRatio(1f)
-                        .background(
-                            color = if (isToday) Color(0xFFFFC107) else Color(0xFF1E2749).copy(alpha = opacity),
-                            shape = RoundedCornerShape(8.dp)
-                        ),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = day.dayOfMonth.toString(),
-                        color = if (isToday) Color.Black else Color.White.copy(alpha = textOpacity),
-                        fontWeight = FontWeight.Bold,
-                        fontSize = if (isToday) 20.sp else 14.sp
-                    )
-                }
-            }
-        }
-        Box(
-            modifier = Modifier.fillMaxWidth(),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                text = "Create Routine",
-                color = Color.White,
-                fontWeight = FontWeight.Bold,
-                fontSize = 22.sp
-            )
-        }
-
-        // Panel with + button
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(100.dp)
-                .background(Color(0xFF1E2749), RoundedCornerShape(16.dp)),
-            contentAlignment = Alignment.Center
-        ) {
-            Button(
-                onClick = onPlusClick,
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFFC107)),
-                shape = RoundedCornerShape(50)
-            ) {
-                Text("+", color = Color.Black, fontSize = 28.sp, fontWeight = FontWeight.Bold)
+fun CreateRoutineScreen(modifier: Modifier = Modifier) {
+    val today = remember { Calendar.getInstance() }
+    val dateFormat = SimpleDateFormat("EEE", Locale.getDefault()) // Mon, Tue, etc.
+    val daysOfWeek = remember {
+        (0..6).map { i ->
+            (today.clone() as Calendar).apply {
+                add(Calendar.DAY_OF_WEEK, i - today.get(Calendar.DAY_OF_WEEK) + 1)
             }
         }
     }
-}
 
-@Preview(showBackground = true, backgroundColor = 0xFF0A0E21)
-@Composable
-fun CreateRoutineScreenPreview() {
-    GymMemberAppTheme {
-        CreateRoutineScreen(onPlusClick = {})
+    // Placeholder data
+    val eventList = listOf("Gym Orientation", "Cardio Session", "Yoga Class")
+    val routineList = emptyList<String>() // or sample routines later
+
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .background(Color(0xFF0A0E21))
+            .padding(16.dp)
+    ) {
+        LazyColumn(verticalArrangement = Arrangement.spacedBy(24.dp)) {
+
+            // 🟣 EVENTS SECTION
+            item {
+                Text(
+                    text = "Upcoming Events",
+                    color = Color.White,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 22.sp
+                )
+
+                if (eventList.isEmpty()) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(100.dp)
+                            .background(Color(0xFF1E2749), RoundedCornerShape(14.dp)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = "No events yet",
+                            color = Color.White.copy(alpha = 0.7f),
+                            fontSize = 16.sp
+                        )
+                    }
+                } else {
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        items(eventList) { event ->
+                            Card(
+                                modifier = Modifier
+                                    .width(220.dp)
+                                    .height(100.dp),
+                                colors = CardDefaults.cardColors(containerColor = Color(0xFF1E2749)),
+                                shape = RoundedCornerShape(16.dp),
+                                elevation = CardDefaults.cardElevation(defaultElevation = 6.dp)
+                            ) {
+                                Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
+                                    Text(
+                                        text = event,
+                                        color = Color(0xFFFFC107),
+                                        fontWeight = FontWeight.SemiBold,
+                                        fontSize = 16.sp
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // 🗓️ WEEKLY CALENDAR SECTION
+            item {
+                Text(
+                    text = "This Week",
+                    color = Color.White,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 22.sp
+                )
+
+                val todayIndex = daysOfWeek.indexOfFirst {
+                    it.get(Calendar.DAY_OF_YEAR) == today.get(Calendar.DAY_OF_YEAR)
+                }
+                val listState = rememberLazyListState(
+                    initialFirstVisibleItemIndex = if (todayIndex != -1) todayIndex else 0
+                )
+
+                LazyRow(
+                    state = listState,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    items(daysOfWeek) { day ->
+                        val isToday =
+                            day.get(Calendar.DAY_OF_YEAR) == today.get(Calendar.DAY_OF_YEAR)
+
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Box(
+                                modifier = Modifier
+                                    .height(65.dp)
+                                    .width(if (isToday) 65.dp else 55.dp)
+                                    .background(
+                                        color = if (isToday) Color(0xFFFFC107) else Color(0xFF1E2749),
+                                        shape = RoundedCornerShape(14.dp)
+                                    ),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = day.get(Calendar.DATE).toString(),
+                                    color = if (isToday) Color.Black else Color.White,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 18.sp
+                                )
+                            }
+                            Text(
+                                text = dateFormat.format(day.time),
+                                color = Color.White.copy(alpha = 0.8f),
+                                fontSize = 14.sp
+                            )
+                        }
+                    }
+                }
+            }
+
+            // 💪 WORKOUT ROUTINES SECTION
+            item {
+                Text(
+                    text = "Your Routines",
+                    color = Color.White,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 22.sp
+                )
+
+                if (routineList.isEmpty()) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(160.dp)
+                            .background(Color(0xFF1E2749), RoundedCornerShape(16.dp)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = "No routines created.",
+                            color = Color.White.copy(alpha = 0.7f),
+                            fontSize = 16.sp
+                        )
+                    }
+                } else {
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        items(routineList) { routine ->
+                            Card(
+                                modifier = Modifier
+                                    .width(220.dp)
+                                    .height(160.dp),
+                                colors = CardDefaults.cardColors(containerColor = Color(0xFF1E2749)),
+                                shape = RoundedCornerShape(16.dp),
+                                elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
+                            ) {
+                                Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
+                                    Text(
+                                        routine,
+                                        color = Color(0xFFFFC107),
+                                        fontWeight = FontWeight.SemiBold,
+                                        fontSize = 18.sp
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
 }
