@@ -1,4 +1,4 @@
-package com.example.gymmemberapp
+package com.example.gymmemberapp.screens
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background

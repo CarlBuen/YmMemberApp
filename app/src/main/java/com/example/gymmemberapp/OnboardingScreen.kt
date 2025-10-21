@@ -34,7 +34,7 @@ fun OnboardingScreen(navController: NavController) {
     val pagerState = rememberPagerState(pageCount = { 3 })
     val coroutineScope = rememberCoroutineScope()
 
-    val images = listOf(R.drawable.cardio, R.drawable.muscles, R.drawable.strenght)
+    val images = listOf(R.drawable.cardio, R.drawable.muscle, R.drawable.strength)
     val titles = listOf(
         "Push Your Limits",
         "Build Strength & Confidence",
