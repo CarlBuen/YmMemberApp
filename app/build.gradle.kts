@@ -55,21 +55,21 @@ android {
 dependencies {
 
     // --- Compose BOM for version alignment ---
-    implementation(platform("androidx.compose:compose-bom:2025.05.00"))
+    implementation(platform(libs.androidx.compose.bom.v20250500))
 
     // --- Compose UI / Material / Foundation ---
-    implementation("androidx.compose.ui:ui")
-    implementation("androidx.compose.ui:ui-graphics")
-    implementation("androidx.compose.foundation:foundation:1.5.0")
-    implementation("androidx.compose.foundation:foundation-layout:1.5.0")
-    implementation("androidx.compose.material3:material3:1.2.0")
-    implementation("androidx.activity:activity-compose:1.8.0")
+    implementation(libs.androidx.compose.ui)
+    implementation(libs.androidx.compose.ui.graphics)
+    implementation(libs.androidx.compose.foundation)
+    implementation(libs.androidx.compose.foundation.layout)
+    implementation(libs.androidx.compose.material3)
+    implementation(libs.androidx.activity.compose.v180)
 
     // --- Image loading ---
-    implementation("io.coil-kt:coil-compose:2.7.0")
+    implementation(libs.coil.compose)
 
     // --- Navigation ---
-    implementation("androidx.navigation:navigation-compose:2.8.3")
+    implementation("androidx.navigation:navigation-compose:2.9.5")
 
     // --- Core AndroidX libraries ---
     implementation(libs.androidx.core.ktx)

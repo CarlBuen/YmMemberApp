@@ -1,4 +1,4 @@
-package com.example.gymmemberapp
+package com.example.gymmemberapp.screens
 
 import android.widget.Toast
 import androidx.compose.animation.Crossfade
